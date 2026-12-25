@@ -1,0 +1,21 @@
+<Project>
+    <!-- Use sibling sources during coordinated development. Standalone builds use the Bradix package's source-only tools. -->
+    <PropertyGroup>
+        <BradixGeneratorVersion Condition="'$(BradixGeneratorVersion)' == ''">11.0.0</BradixGeneratorVersion>
+        <_BradixSource>$(MSBuildThisFileDirectory)../../../Bradix/soenneker.bradix.gen.registrations/src/Soenneker.Bradix.Gen.Registrations</_BradixSource>
+        <_BradixLocal Condition="Exists('$(_BradixSource)/RegistrationInputs.cs') and '$(UsePackagedBradixGenerator)' != 'true'">true</_BradixLocal>
+        <_BradixGenerator Condition="'$(_BradixLocal)' == 'true'">$(_BradixSource)</_BradixGenerator>
+        <_BradixTasks Condition="'$(_BradixLocal)' == 'true'">$(_BradixSource).BuildTasks</_BradixTasks>
+        <_BradixGenerator Condition="'$(_BradixLocal)' != 'true'">$(PkgSoenneker_Bradix_Gen_Registrations)/tools/shared</_BradixGenerator>
+        <_BradixTasks Condition="'$(_BradixLocal)' != 'true'">$(_BradixGenerator)</_BradixTasks>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_BradixLocal)' != 'true'">
+        <PackageReference Include="Soenneker.Bradix.Gen.Registrations" Version="$(BradixGeneratorVersion)" GeneratePathProperty="true" PrivateAssets="all" ExcludeAssets="all" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Soenneker.Quark.Gen.Registrations'">
+        <Compile Include="$(_BradixGenerator)/RegistrationInputs.cs;$(_BradixGenerator)/BradixServices.cs" Link="Shared/%(Filename).cs" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Soenneker.Quark.Gen.Registrations.BuildTasks'">
+        <Compile Include="$(_BradixTasks)/DependencyGraph.cs;$(_BradixTasks)/Program.cs" Link="Shared/%(Filename).cs" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+<Project>
+    <PropertyGroup>
+        <QuarkRegistrationsBuildEnabled Condition="'$(QuarkRegistrationsBuildEnabled)' == ''">true</QuarkRegistrationsBuildEnabled>
+        <QuarkRegistrationsBuildTasksDllPath Condition="'$(QuarkRegistrationsBuildTasksDllPath)' == ''">$(MSBuildThisFileDirectory)../buildTransitive/Soenneker.Quark.Gen.Registrations.BuildTasks.dll</QuarkRegistrationsBuildTasksDllPath>
+    </PropertyGroup>
+
+    <Target Name="PrepareQuarkRegistrations" BeforeTargets="CoreCompile"
+            Condition="'$(QuarkRegistrationsBuildEnabled)' == 'true' and '$(IsCrossTargetingBuild)' != 'true'">
+        <PropertyGroup>
+            <_QuarkInput>$(IntermediateOutputPath)QuarkRegistrations.inputs</_QuarkInput>
+            <_QuarkGraph>$(IntermediateOutputPath)QuarkRegistrations.graph</_QuarkGraph>
+        </PropertyGroup>
+        <ItemGroup>
+            <_QuarkAssembly Include="@(ReferenceCopyLocalPaths);@(ReferencePath)" Condition="'%(Extension)' == '.dll'" />
+            <AdditionalFiles Include="$(_QuarkGraph)" />
+            <AdditionalFiles Include="@(RazorComponent);@(Content)" Condition="'%(Extension)' == '.razor'" Exclude="@(AdditionalFiles)" />
+            <FileWrites Include="$(_QuarkInput);$(_QuarkGraph)" />
+        </ItemGroup>
+        <WriteLinesToFile File="$(_QuarkInput)" Lines="@(_QuarkAssembly->'%(FullPath)');@(QuarkRegistration->'+%(Identity)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+        <CallTarget Targets="ComputeQuarkRegistrations" />
+    </Target>
+
+    <Target Name="ComputeQuarkRegistrations" Inputs="$(IntermediateOutputPath)QuarkRegistrations.inputs;@(ReferencePath);@(ReferenceCopyLocalPaths);$(QuarkRegistrationsBuildTasksDllPath)"
+            Outputs="$(IntermediateOutputPath)QuarkRegistrations.graph">
+        <Exec Command="dotnet &quot;$(QuarkRegistrationsBuildTasksDllPath)&quot; &quot;$(IntermediateOutputPath)QuarkRegistrations.inputs&quot; &quot;$(IntermediateOutputPath)QuarkRegistrations.graph&quot;" />
+    </Target>
+</Project>
