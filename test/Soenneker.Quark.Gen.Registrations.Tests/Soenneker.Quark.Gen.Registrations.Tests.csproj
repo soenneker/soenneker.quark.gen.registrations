@@ -9,7 +9,7 @@
     <ItemGroup>
         <QuarkRegistration Include="Soenneker.Quark.CodeEditor" />
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
-        <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1973" />
+        <PackageReference Include="Soenneker.Quark.Suite" Version="11.0.1975" />
         <PackageReference Include="TUnit" Version="1.95.10" />
         <ProjectReference Include="../../src/Soenneker.Quark.Gen.Registrations/Soenneker.Quark.Gen.Registrations.csproj" ReferenceOutputAssembly="false" OutputItemType="Analyzer" />
         <ProjectReference Include="../../src/Soenneker.Quark.Gen.Registrations.BuildTasks/Soenneker.Quark.Gen.Registrations.BuildTasks.csproj" ReferenceOutputAssembly="false" />
